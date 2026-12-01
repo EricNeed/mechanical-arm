@@ -21,6 +21,9 @@ void setup(void) {
   myservo.setPeriodHertz(50);// Standard 50hz servo
   myservo.attach(SERVO_PIN);
 
+  //button:
+  pinMode(5, INPUT_PULLUP);
+
   //outpu initial
   Serial.begin(9800);
 
@@ -30,8 +33,13 @@ void setup(void) {
 #endif
 }
 
+constexpr uint8_t maxAngle = 180;
+constexpr uint8_t minAngle = 0;
 uint8_t rotation = 0;
 bool isClockwise = true;
+
+bool rotate = true;
+bool is_pressed = false;
 
 void loop(void) {
   //tick u8g2
@@ -39,12 +47,28 @@ void loop(void) {
   tickU8G2(rotation);
 #endif
 
-  // rotation += isClockwise? 1:-1;
-  // if(rotation >= 180 || rotation <= 0){
-  //   isClockwise = !isClockwise;
-  // }
+  if(!digitalRead(5) && !is_pressed){
+    is_pressed = true;
+    rotate = !rotate;
+  }else{
+    is_pressed = false;
+  }
+
+  Serial.println("is_pressed" + is_pressed);
 
   
+
+  rotation += isClockwise? 1:-1;
+  if(rotation >= maxAngle || rotation <= minAngle){
+    isClockwise = !isClockwise;
+  }
+
+  if(!rotate){
+    rotation = 0;
+    return;
+  }
+  
   myservo.write(rotation);
+  Serial.println(rotation);
   delay(10);  
 }
